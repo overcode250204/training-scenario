@@ -47,3 +47,5 @@ app:
   security:
     jwt:
       secret: ${APP_SECURITY_JWT_SECRET}
+      issuer: training-scenario
+      access-token-ttl: PT15M
