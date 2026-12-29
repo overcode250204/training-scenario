@@ -9,8 +9,11 @@ import com.overcode.repository.CategoryRepository;
 import com.overcode.repository.ProductRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +24,11 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
 
+    @ConcurrencyLimit(10)
+    @Retryable(
+            includes = { TransientDataAccessException.class },
+            maxRetries = 2
+    )
     @Transactional
     public Product create(CreateProductRequest request) {
 
