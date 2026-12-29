@@ -4,6 +4,14 @@ spring:
   h2:
     console:
       enabled: true
+  mvc:
+    apiversion:
+      default: 1
+      supported:
+        - 1.0
+        - 2.0
+      use:
+        header: X-API-Version
 
   datasource:
     url: jdbc:h2:mem:productdb;DB_CLOSE_DELAY=-1
@@ -23,4 +31,13 @@ spring:
 logging:
   level:
     org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
+    org.hibernate.orm.jdbc.bind:
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true

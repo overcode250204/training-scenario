@@ -2,6 +2,7 @@ package com.overcode.service;
 
 import com.overcode.dto.CreateProductRequest;
 import com.overcode.dto.ProductResponse;
+import com.overcode.dto.ProductResponseV2;
 import com.overcode.entity.Category;
 import com.overcode.entity.Product;
 import com.overcode.repository.CategoryRepository;
@@ -51,4 +52,15 @@ public class ProductService {
         );
     }
 
+    public ProductResponse getProductById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cannot find product" + id));
+        return new ProductResponse(product.getId(), product.getName(), product.getPrice(), product.getCategory().getName());
+    }
+
+    public ProductResponseV2 getProductByIdV2(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cannot find product" + id));
+        return new ProductResponseV2(product.getName(), "V2");
+    }
 }

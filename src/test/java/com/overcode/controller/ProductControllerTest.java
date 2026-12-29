@@ -1,6 +1,7 @@
 package com.overcode.controller;
 
 import com.overcode.dto.CreateProductRequest;
+import com.overcode.entity.Category;
 import com.overcode.entity.Product;
 import com.overcode.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -13,9 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -34,7 +33,8 @@ class ProductControllerTest {
 
     @Test
     void createProduct_validPrice100_returns201() throws Exception {
-        Product saved = new Product("shoe", new BigDecimal("100"));
+        Category category = mock(Category.class);
+        Product saved = new Product("shoe", new BigDecimal("100"), category);
         when(productService.create(any(CreateProductRequest.class))).thenReturn(saved);
 
         mockMvc.perform(post("/api/products")
@@ -53,7 +53,8 @@ class ProductControllerTest {
 
     @Test
     void createProduct_priceZero_returns201IfAllowedByConstraint() throws Exception {
-        Product saved = new Product("sample", BigDecimal.ZERO);
+        Category category = mock(Category.class);
+        Product saved = new Product("sample", BigDecimal.ZERO, category);
         when(productService.create(any(CreateProductRequest.class))).thenReturn(saved);
 
         mockMvc.perform(post("/api/products")

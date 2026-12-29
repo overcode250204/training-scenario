@@ -25,6 +25,9 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Version
+    private Long version;
+
     protected Product() {}
 
     public Product(String name, BigDecimal price, Category category) {
