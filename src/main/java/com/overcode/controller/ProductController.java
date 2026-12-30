@@ -3,6 +3,7 @@ package com.overcode.controller;
 import com.overcode.dto.CreateProductRequest;
 import com.overcode.dto.ProductResponse;
 import com.overcode.dto.ProductResponseV2;
+import com.overcode.dto.ProductUpdateRequest;
 import com.overcode.entity.Product;
 import com.overcode.service.ProductService;
 import jakarta.validation.Valid;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,6 +22,7 @@ public class ProductController {
 
     private final ProductService productService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
             @Valid @RequestBody CreateProductRequest request) {
@@ -56,4 +59,24 @@ public class ProductController {
 
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ProductResponse> updateProduct(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductUpdateRequest request
+    ) {
+        return ResponseEntity.ok(
+                productService.updateProduct(id, request)
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable Long id
+    ) {
+        productService.deleteProduct(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

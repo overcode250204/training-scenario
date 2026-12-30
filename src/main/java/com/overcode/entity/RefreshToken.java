@@ -126,10 +126,27 @@ public class RefreshToken {
             );
         }
 
+        if (isRevoked()) {
+            throw new IllegalStateException(
+                    "Refresh token has already been revoked"
+            );
+        }
+
+        if (isExpired()) {
+            throw new IllegalStateException(
+                    "Expired refresh token cannot be rotated"
+            );
+        }
+
+        if (!Objects.equals(this.user.getId(), replacement.user.getId())) {
+            throw new IllegalArgumentException(
+                    "Replacement token must belong to the same user"
+            );
+        }
+
         this.replacedBy = replacement;
         revoke();
     }
-
     @PrePersist
     protected void onCreate() {
         this.createdAt = Instant.now();

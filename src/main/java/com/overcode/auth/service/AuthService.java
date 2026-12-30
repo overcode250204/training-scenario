@@ -9,6 +9,7 @@ import com.overcode.exception.DuplicateUserException;
 import com.overcode.repository.AppUserRepository;
 import com.overcode.repository.RoleRepository;
 import com.overcode.security.CustomUserDetails;
+import com.overcode.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -33,6 +34,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     private final AuthenticationManager authenticationManager;
+
+    private final JwtService jwtService;
 
 
     @Transactional
@@ -79,9 +82,15 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .filter(authority -> authority.startsWith("ROLE_"))
                 .collect(Collectors.toSet());
+
+        String accessToken = jwtService.generateAccessToken(authentication);
         return new LoginResponse(
+                accessToken,
+                "Bearer",
+                jwtService.getAccessTokenTtlSeconds(),
                 userDetails.getUsername(),
                 roles
+
         );
 
     }

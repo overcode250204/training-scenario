@@ -59,5 +59,8 @@ public class JwtService {
         ).getTokenValue();
 
     }
+    public long getAccessTokenTtlSeconds() {
+        return accessTokenTtl.toSeconds();
+    }
 
 }

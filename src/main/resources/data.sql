@@ -25,3 +25,10 @@ MERGE INTO products (id, name, price, category_id, version) KEY (id) VALUES (12,
 MERGE INTO products (id, name, price, category_id, version) KEY (id) VALUES (13, 'Yoga Mat 8mm',             24.50, 5, 0);
 MERGE INTO products (id, name, price, category_id, version) KEY (id) VALUES (14, 'Resistance Bands Set',     18.00, 5, 0);
 MERGE INTO products (id, name, price, category_id, version) KEY (id) VALUES (15, 'Insulated Bottle 1L',      22.00, 5, 0);
+
+-- Synchronize identity generators after seeding
+ALTER TABLE categories
+    ALTER COLUMN id RESTART WITH 6;
+
+ALTER TABLE products
+    ALTER COLUMN id RESTART WITH 16;

@@ -64,4 +64,16 @@ public class GlobalExceptionHandler {
                 "message", exception.getMessage()
         ));
     }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleResourceNotFound(
+            DuplicateUserException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "timestamp", Instant.now(),
+                "status", 404,
+                "error", "Not Found",
+                "message", exception.getMessage()
+        ));
+    }
 }

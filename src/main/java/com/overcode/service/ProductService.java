@@ -3,8 +3,10 @@ package com.overcode.service;
 import com.overcode.dto.CreateProductRequest;
 import com.overcode.dto.ProductResponse;
 import com.overcode.dto.ProductResponseV2;
+import com.overcode.dto.ProductUpdateRequest;
 import com.overcode.entity.Category;
 import com.overcode.entity.Product;
+import com.overcode.exception.ResourceNotFoundException;
 import com.overcode.repository.CategoryRepository;
 import com.overcode.repository.ProductRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -70,5 +72,47 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Cannot find product" + id));
         return new ProductResponseV2(product.getName(), "V2");
+    }
+
+    @Transactional
+    public ProductResponse updateProduct(
+            Long id,
+            ProductUpdateRequest request
+    ) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product not found with id: " + id
+                        )
+                );
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Category not found with id: " + request.categoryId()
+                        )
+                );
+
+        product.setName(request.name().trim());
+        product.setPrice(request.price());
+        product.setCategory(category);
+
+        return mapToResponse(product);
+    }
+
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product not found with id: " + id
+                        )
+                );
+
+        productRepository.delete(product);
+    }
+
+    private ProductResponse mapToResponse(Product product) {
+        return new ProductResponse(product.getId(), product.getName(), product.getPrice(), product.getCategory().getName());
     }
 }
