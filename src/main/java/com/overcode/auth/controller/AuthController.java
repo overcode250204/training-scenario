@@ -2,8 +2,10 @@ package com.overcode.auth.controller;
 
 import com.overcode.auth.dto.LoginRequest;
 import com.overcode.auth.dto.LoginResponse;
+import com.overcode.auth.dto.RefreshRequest;
 import com.overcode.auth.dto.RegisterRequest;
 import com.overcode.auth.service.AuthService;
+import com.overcode.auth.service.TokenRefreshService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+
+    private final TokenRefreshService tokenRefreshService;
 
     @PostMapping("/register")
     public ResponseEntity<Void> register(
@@ -36,5 +40,15 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request
     ) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(
+            @Valid @RequestBody RefreshRequest request
+    ) {
+        LoginResponse response =
+                tokenRefreshService.refresh(request.refreshToken());
+
+        return ResponseEntity.ok(response);
     }
 }

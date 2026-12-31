@@ -76,4 +76,14 @@ public class GlobalExceptionHandler {
                 "message", exception.getMessage()
         ));
     }
+
+    @ExceptionHandler({
+            InvalidRefreshTokenException.class,
+            RefreshTokenReuseException.class
+    })
+    public ResponseEntity<Void> handleRefreshTokenException(
+            RuntimeException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
 }

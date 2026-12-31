@@ -10,6 +10,7 @@ import com.overcode.repository.AppUserRepository;
 import com.overcode.repository.RoleRepository;
 import com.overcode.security.CustomUserDetails;
 import com.overcode.security.JwtService;
+import com.overcode.security.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,6 +37,8 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
 
     private final JwtService jwtService;
+
+    private final RefreshTokenService refreshTokenService;
 
 
     @Transactional
@@ -83,14 +86,24 @@ public class AuthService {
                 .filter(authority -> authority.startsWith("ROLE_"))
                 .collect(Collectors.toSet());
 
+
+        AppUser user = appUserRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+
         String accessToken = jwtService.generateAccessToken(authentication);
+
+        String rawRefreshToken = refreshTokenService.generateRawToken();
+
+        refreshTokenService.createRefreshToken(user, rawRefreshToken);
+
         return new LoginResponse(
                 accessToken,
+                rawRefreshToken,
                 "Bearer",
                 jwtService.getAccessTokenTtlSeconds(),
+                refreshTokenService.getRefreshTokenTtlSeconds(),
                 userDetails.getUsername(),
                 roles
-
         );
 
     }

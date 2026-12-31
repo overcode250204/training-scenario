@@ -43,7 +43,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/register", "/api/auth/login"
+                                "/api/auth/register", "/api/auth/login", "/api/auth/refresh"
                         ).permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

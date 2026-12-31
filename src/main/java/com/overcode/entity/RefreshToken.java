@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.Objects;
+import java.util.UUID;
 
 @Entity
 @Table(
@@ -66,32 +67,25 @@ public class RefreshToken {
     @JoinColumn(name = "replaced_by_token_id")
     private RefreshToken replacedBy;
 
+    @Column(name = "family_id", nullable = false, updatable = false)
+    private UUID familyId;
+
     public RefreshToken(
             AppUser user,
             String tokenHash,
-            Instant expiresAt
+            Instant expiresAt,
+            UUID familyId
     ) {
-        this.user = Objects.requireNonNull(
-                user,
-                "User must not be null"
-        );
+        this.user = Objects.requireNonNull(user);
 
         if (tokenHash == null || !tokenHash.matches("[0-9a-f]{64}")) {
-            throw new IllegalArgumentException(
-                    "Token hash must be a 64-character SHA-256 hex string"
-            );
-        }
-
-        if (expiresAt == null || !expiresAt.isAfter(Instant.now())) {
-            throw new IllegalArgumentException(
-                    "Expiration time must be in the future"
-            );
+            throw new IllegalArgumentException("Invalid token hash");
         }
 
         this.tokenHash = tokenHash;
-        this.expiresAt = expiresAt;
+        this.expiresAt = Objects.requireNonNull(expiresAt);
+        this.familyId = Objects.requireNonNull(familyId);
     }
-
     public boolean isExpired() {
         return !expiresAt.isAfter(Instant.now());
     }
