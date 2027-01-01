@@ -96,7 +96,8 @@ public class RefreshTokenService {
         if (oldToken.isRevoked()) {
 
             refreshTokenRepository.revokeAllByFamilyId(
-                    oldToken.getFamilyId()
+                    oldToken.getFamilyId(), Instant.now()
+
             );
 
             return RotationResult.detectedReuse();

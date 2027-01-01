@@ -79,6 +79,13 @@ public class AppUser {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(nullable = false)
+    private long tokenVersion = 0;
+
+    public void incrementTokenVersion() {
+        this.tokenVersion++;
+    }
+
     public AppUser(String username, String email, String passwordHash) {
 
         if (username == null || username.isBlank()) {
