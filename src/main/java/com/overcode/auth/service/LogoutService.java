@@ -44,6 +44,11 @@ public class LogoutService {
                 .orElseThrow(() ->
                         new UsernameNotFoundException("User not found!")
                 );
+        // Invalidate all existing access tokens
+        user.incrementTokenVersion();
+
+        // Ensure tokenVersion is flushed before bulk update
+        appUserRepository.flush();
 
         return refreshTokenRepository.revokeAllByUserId(
                 user.getId(),
